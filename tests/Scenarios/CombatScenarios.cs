@@ -10,7 +10,6 @@ namespace KarmaWarnings.Tests
     // Fights where the Karma comes from how they end.
     internal static class CombatScenarios
     {
-        private const string Suite = "combat";
         // The boss is warned about once it is at half health.
         private const float BossLowHealth = 0.3f;
         // The teleporter's charge is held back this far, so the 10% threshold can't be passed while the boss is set up.
@@ -31,20 +30,20 @@ namespace KarmaWarnings.Tests
         public static IEnumerable<Scenario> All()
         {
             // Stage 1 ends with the scenario that starts the teleporter.
-            yield return new KarmaScenario(3, Suite, "teleporter_boss_before_10_percent", Stages.TitanicPlains,
+            yield return new KarmaScenario(3, "teleporter_boss_before_10_percent", Stages.TitanicPlains,
                 new[] { KarmaTriggers.KillBossQuickly }, TeleporterBoss);
-            yield return new KarmaScenario(3, Suite, "newt_kick_out", Stages.Bazaar,
+            yield return new KarmaScenario(3, "newt_kick_out", Stages.Bazaar,
                 new[] { KarmaTriggers.KickedOutOfBazaar }, Newt);
-            yield return new KarmaScenario(3, Suite, "spex_kick_out", Stages.ComputationalExchange,
+            yield return new KarmaScenario(3, "spex_kick_out", Stages.ComputationalExchange,
                 new[] { KarmaTriggers.KickedOutOfCompExchange }, Spex);
-            yield return new KarmaScenario(3, Suite, "elemental_lemurians_alive", Stages.AbandonedAqueduct,
+            yield return new KarmaScenario(3, "elemental_lemurians_alive", Stages.AbandonedAqueduct,
                 new[] { KarmaTriggers.KilledElementalLemurians }, Lemurians);
-            yield return new KarmaScenario(3, Suite, "vulture_egg_aimed", Stages.SirensCall,
+            yield return new KarmaScenario(3, "vulture_egg_aimed", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEgg);
-            yield return new KarmaScenario(3, Suite, "alloy_worship_unit_alive", Stages.SirensCall,
+            yield return new KarmaScenario(3, "alloy_worship_unit_alive", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, AlloyWorshipUnit);
             // After vulture_egg_aimed, which shows the egg warning on this stage before any Alloy Worship Unit.
-            yield return new KarmaScenario(3, Suite, "vulture_egg_silent_after_alloy_worship_unit", Stages.SirensCall,
+            yield return new KarmaScenario(3, "vulture_egg_silent_after_alloy_worship_unit", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEggAfterBoss);
         }
 

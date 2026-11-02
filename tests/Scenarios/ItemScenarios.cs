@@ -9,7 +9,6 @@ namespace KarmaWarnings.Tests
     // once a threshold is met) is in EarningScenarios.
     internal static class ItemScenarios
     {
-        private const string Suite = "items";
         private const int LunarThreshold = 3;
         private const int MealThreshold = 3;
         private const int HallowedThreshold = 5;
@@ -28,7 +27,7 @@ namespace KarmaWarnings.Tests
             yield return Make("fifty_items_pickup", KarmaTriggers.CollectLotsOfItems, FiftyPickup);
             yield return Make("elite_aspect_pickup", KarmaTriggers.GetEliteAffix, ElitePickup);
             yield return Make("beads_pickup", KarmaTriggers.PledgeLoyalty, BeadsPickup);
-            yield return new KarmaScenario(1, Suite, "lunar_and_beads_phrases_join", Stages.TitanicPlains,
+            yield return new KarmaScenario(1, "lunar_and_beads_phrases_join", Stages.TitanicPlains,
                 new[] { KarmaTriggers.CollectLunarItems, KarmaTriggers.PledgeLoyalty }, LunarAndBeads);
             yield return Make("shop_terminal", KarmaTriggers.CollectLotsOfItems, ShopTerminal);
             yield return Make("shop_terminal_unaffordable_silent", KarmaTriggers.CollectLotsOfItems, ShopTerminalUnaffordable);
@@ -37,7 +36,7 @@ namespace KarmaWarnings.Tests
 
         private static Scenario Make(string name, string trigger, System.Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(1, Suite, name, Stages.TitanicPlains, new[] { trigger }, run);
+            return new KarmaScenario(1, name, Stages.TitanicPlains, new[] { trigger }, run);
         }
 
         // One short of the threshold in a tier, then a pickup of that tier.

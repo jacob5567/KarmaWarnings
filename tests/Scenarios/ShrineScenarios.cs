@@ -8,7 +8,6 @@ namespace KarmaWarnings.Tests
     // Interactables that commit the player to a milestone: the Shrine of Descent, the Halcyon Shrine and the Legendary Chest.
     internal static class ShrineScenarios
     {
-        private const string Suite = "shrines";
         // Enough for any shrine's price.
         private const int Money = 100000;
         // The shrine takes a moment to open before its second press counts.
@@ -17,16 +16,16 @@ namespace KarmaWarnings.Tests
 
         public static IEnumerable<Scenario> All()
         {
-            yield return new KarmaScenario(2, Suite, "descent_unused_warns", Stages.TitanicPlains,
+            yield return new KarmaScenario(2, "descent_unused_warns", Stages.TitanicPlains,
                 new[] { KarmaTriggers.SurviveMajorCatastrophe }, DescentUnused);
-            yield return new KarmaScenario(2, Suite, "halcyon_idle_warns", Stages.TitanicPlains,
+            yield return new KarmaScenario(2, "halcyon_idle_warns", Stages.TitanicPlains,
                 new[] { KarmaTriggers.CompleteHalcyonShrine }, HalcyonIdle);
-            yield return new KarmaScenario(2, Suite, "halcyon_draining_gives_advice", Stages.TitanicPlains,
+            yield return new KarmaScenario(2, "halcyon_draining_gives_advice", Stages.TitanicPlains,
                 new[] { KarmaTriggers.CompleteHalcyonShrine }, HalcyonDraining);
             // The shrine changes the stage's teleporter for good, so it goes last in the stage.
-            yield return new KarmaScenario(2, Suite, "descent_used_then_teleporter_warns", Stages.TitanicPlains,
+            yield return new KarmaScenario(2, "descent_used_then_teleporter_warns", Stages.TitanicPlains,
                 new[] { KarmaTriggers.SurviveMajorCatastrophe }, DescentUsed);
-            yield return new KarmaScenario(2, Suite, "spawned_legendary_chest_silent", Stages.AbyssalDepths,
+            yield return new KarmaScenario(2, "spawned_legendary_chest_silent", Stages.AbyssalDepths,
                 new[] { KarmaTriggers.OpenHiddenGoldChest }, SpawnedChestSilent);
         }
 

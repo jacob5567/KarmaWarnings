@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using System.Linq;
 using ModTestRunner;
 using RoR2;
 
@@ -12,17 +11,18 @@ namespace KarmaWarnings.Tests
     {
         public override string Name => KarmaWarningsPlugin.PluginName;
 
-        public override IEnumerable<Scenario> Scenarios()
+        // One suite per feature, each from its file.
+        public override IEnumerable<Suite> Suites()
         {
-            return KarmaGateScenarios.All()
-                .Concat(PortalScenarios.All())
-                .Concat(ItemScenarios.All())
-                .Concat(TeleporterScenarios.All())
-                .Concat(ShrineScenarios.All())
-                .Concat(CombatScenarios.All())
-                .Concat(FixedPlaceScenarios.All())
-                .Concat(MithrixPreviewScenarios.All())
-                .Concat(EarningScenarios.All());
+            yield return new Suite("gates", KarmaGateScenarios.All());
+            yield return new Suite("portals", PortalScenarios.All());
+            yield return new Suite("items", ItemScenarios.All());
+            yield return new Suite("teleporter", TeleporterScenarios.All());
+            yield return new Suite("shrines", ShrineScenarios.All());
+            yield return new Suite("combat", CombatScenarios.All());
+            yield return new Suite("places", FixedPlaceScenarios.All());
+            yield return new Suite("mithrix", MithrixPreviewScenarios.All());
+            yield return new Suite("earning", EarningScenarios.All());
         }
 
         public override string Precondition(Scenario scenario)

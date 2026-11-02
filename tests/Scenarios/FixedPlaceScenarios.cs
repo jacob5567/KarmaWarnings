@@ -12,7 +12,6 @@ namespace KarmaWarnings.Tests
     // their places at random from a set, so the scenarios look for them at runtime and walk up to whichever is there.
     internal static class FixedPlaceScenarios
     {
-        private const string Suite = "places";
         // Scene objects can switch on a few seconds after the stage loads.
         private const float FindTimeout = 20f;
         private const string GoldChestName = "GOLDCHEST_NAME";
@@ -22,13 +21,13 @@ namespace KarmaWarnings.Tests
             yield return Chest("abyssal_depths_chest", Stages.AbyssalDepths);
             yield return Chest("sundered_grove_chest", Stages.SunderedGrove);
             yield return Chest("repurposed_crater_chest", Stages.RepurposedCrater);
-            yield return new KarmaScenario(4, Suite, "vulture_eggs", Stages.SirensCall,
+            yield return new KarmaScenario(4, "vulture_eggs", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEggsScenario);
         }
 
         private static Scenario Chest(string name, string scene)
         {
-            return new KarmaScenario(4, Suite, name, scene, new[] { KarmaTriggers.OpenHiddenGoldChest }, ChestScenario);
+            return new KarmaScenario(4, name, scene, new[] { KarmaTriggers.OpenHiddenGoldChest }, ChestScenario);
         }
 
         private static IEnumerator ChestScenario(Harness h)

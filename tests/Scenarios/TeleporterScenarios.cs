@@ -13,11 +13,10 @@ namespace KarmaWarnings.Tests
     // state the earlier ones left.
     internal static class TeleporterScenarios
     {
-        private const string Suite = "teleporter";
 
         public static IEnumerable<Scenario> All()
         {
-            yield return new KarmaScenario(2, Suite, "idle_on_stage_1_silent", Stages.TitanicPlains, null, IdleOnStage1);
+            yield return new KarmaScenario(2, "idle_on_stage_1_silent", Stages.TitanicPlains, null, IdleOnStage1);
             yield return Loop("idle_on_stage_5_warns_moon", IdleOnStage5);
             yield return Loop("aligned_to_next_stage_warns_new_loop", AlignedToNextStage);
             yield return Loop("charging_on_stage_5_silent", ChargingOnStage5);
@@ -26,7 +25,7 @@ namespace KarmaWarnings.Tests
 
         private static Scenario Loop(string name, System.Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(2, Suite, name, Stages.SkyMeadow, new[] { KarmaTriggers.LoopAtLeastOnce }, run);
+            return new KarmaScenario(2, name, Stages.SkyMeadow, new[] { KarmaTriggers.LoopAtLeastOnce }, run);
         }
 
         public static TeleporterInteraction Teleporter(Harness h)
@@ -91,7 +90,7 @@ namespace KarmaWarnings.Tests
             TeleporterInteraction teleporter = Teleporter(h);
             if (!teleporter.isCharging && !teleporter.isCharged)
             {
-                throw h.Skip("the teleporter was not charging: run teleporter.charging_on_stage_5_silent first");
+                throw h.Skip("the teleporter was not charging: run charging_on_stage_5_silent first");
             }
 
             teleporter.holdoutZoneController.FullyChargeHoldoutZone();

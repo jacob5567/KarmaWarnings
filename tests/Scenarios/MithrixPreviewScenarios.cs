@@ -14,7 +14,6 @@ namespace KarmaWarnings.Tests
     // MithrixEffects directly and need no stage.
     internal static class MithrixPreviewScenarios
     {
-        private const string Suite = "mithrix";
         private static readonly string[] Triggers = { KarmaTriggers.EnterArena, KarmaTriggers.CompletedArena };
         // The Karma the portal scenarios start from: low enough for the portal's levels to fit under the maximum.
         private const int StartKarma = 3;
@@ -37,18 +36,18 @@ namespace KarmaWarnings.Tests
             yield return Portal("sidebar_under_objectives", SidebarUnderObjectives);
             yield return Portal("sidebar_below_lookingglass", SidebarBelowLookingGlass);
             yield return Portal("sidebar_hides_with_warning", SidebarHidesWithWarning);
-            yield return new KarmaScenario(2, Suite, "advice_has_no_preview", Stages.TitanicPlains,
+            yield return new KarmaScenario(2, "advice_has_no_preview", Stages.TitanicPlains,
                 new[] { KarmaTriggers.CompleteHalcyonShrine }, AdviceHasNoPreview);
         }
 
         private static Scenario Text(string name, Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(1, Suite, name, null, null, run);
+            return new KarmaScenario(1, name, null, null, run);
         }
 
         private static Scenario Portal(string name, Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(1, Suite, name, Stages.TitanicPlains, Triggers, run);
+            return new KarmaScenario(1, name, Stages.TitanicPlains, Triggers, run);
         }
 
         // ---- The texts ----

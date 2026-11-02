@@ -8,7 +8,6 @@ namespace KarmaWarnings.Tests
     // Portal stands in for all of them.
     internal static class KarmaGateScenarios
     {
-        private const string Suite = "gates";
         private static readonly string[] Triggers = { KarmaTriggers.EnterArena, KarmaTriggers.CompletedArena };
 
         public static IEnumerable<Scenario> All()
@@ -22,7 +21,7 @@ namespace KarmaWarnings.Tests
 
         private static Scenario Make(string name, System.Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(1, Suite, name, Stages.TitanicPlains, Triggers, run);
+            return new KarmaScenario(1, name, Stages.TitanicPlains, Triggers, run);
         }
 
         private static IEnumerator LowKarmaWarns(Harness h)

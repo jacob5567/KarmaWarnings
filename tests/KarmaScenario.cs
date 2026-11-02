@@ -12,9 +12,9 @@ namespace KarmaWarnings.Tests
         public readonly string[] Triggers;
 
         // A scenario that earns a trigger by doing it runs last, after everything that needs that trigger unearned.
-        public KarmaScenario(int phase, string suite, string name, string scene, string[] triggers, Func<Harness, IEnumerator> run,
+        public KarmaScenario(int phase, string name, string scene, string[] triggers, Func<Harness, IEnumerator> run,
             bool earns = false)
-            : base(phase, suite, name, scene, run, runsLast: earns)
+            : base(phase, name, scene, run, runsLast: earns)
         {
             Triggers = triggers ?? new string[0];
         }

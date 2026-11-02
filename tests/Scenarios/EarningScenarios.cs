@@ -9,7 +9,6 @@ namespace KarmaWarnings.Tests
     // about for the rest of the run, so every scenario that needs it unearned would skip.
     internal static class EarningScenarios
     {
-        private const string Suite = "earning";
         private const int LunarThreshold = 3;
         private const int MealThreshold = 3;
         private const int HallowedThreshold = 5;
@@ -25,14 +24,14 @@ namespace KarmaWarnings.Tests
             yield return Earn("fifty_items", KarmaTriggers.CollectLotsOfItems, FiftyItems);
             yield return Earn("elite_aspect", KarmaTriggers.GetEliteAffix, EliteAspect);
             // Beads of Fealty count every time they're picked up from the ground, so this isn't a one-time milestone.
-            yield return new KarmaScenario(1, Suite, "beads_of_fealty_counts_every_pickup", Stages.TitanicPlains, null, Beads);
-            yield return new KarmaScenario(4, Suite, "legendary_chest", Stages.AbyssalDepths,
+            yield return new KarmaScenario(1, "beads_of_fealty_counts_every_pickup", Stages.TitanicPlains, null, Beads);
+            yield return new KarmaScenario(4, "legendary_chest", Stages.AbyssalDepths,
                 new[] { KarmaTriggers.OpenHiddenGoldChest }, OpenChest, earns: true);
         }
 
         private static Scenario Earn(string name, string trigger, System.Func<Harness, IEnumerator> run)
         {
-            return new KarmaScenario(1, Suite, name, Stages.TitanicPlains, new[] { trigger }, run, earns: true);
+            return new KarmaScenario(1, name, Stages.TitanicPlains, new[] { trigger }, run, earns: true);
         }
 
         private static IEnumerator EarnByTier(Harness h, ItemTier tier, int threshold, string trigger)
