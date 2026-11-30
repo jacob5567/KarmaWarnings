@@ -25,9 +25,22 @@ namespace KarmaWarnings.Tests
             yield return new Suite("earning", EarningScenarios.All());
         }
 
+        // The run's own Karma setting, put back by Finish; null until the suite turns Karma on.
+        private bool? runKarmaEnabled;
+
         public override string Precondition(Scenario scenario)
         {
-            if (!KarmaManager.instance) return "no Karma manager";
+            KarmaManager manager = KarmaManager.instance;
+            if (!manager) return "no Karma manager";
+
+            // Karma is now a lobby rule in every mode and automated runs don't pin it, so the suite turns it on itself
+            // (host only). The game sets up its triggers in KarmaManager.OnEnable, before Start applies the rule, so
+            // they're already in the run; only the enabled flag needs changing.
+            if (!manager.NetworkisKarmaEnabled)
+            {
+                runKarmaEnabled = runKarmaEnabled ?? false;
+                manager.NetworkisKarmaEnabled = true;
+            }
 
             // TryGetKarma is also false at the maximum, which has the Karma it read in the out value.
             if (!KarmaGate.TryGetKarma(out int karma) && karma < KarmaManager.maxKarma) return "Karma is off for this run";
@@ -56,6 +69,16 @@ namespace KarmaWarnings.Tests
         public override IEnumerator Cleanup(Harness h)
         {
             h.Cmd($"{Commands.KarmaCommand} 0");
+            yield break;
+        }
+
+        public override IEnumerator Finish(Harness h)
+        {
+            if (runKarmaEnabled.HasValue && KarmaManager.instance)
+            {
+                KarmaManager.instance.NetworkisKarmaEnabled = runKarmaEnabled.Value;
+            }
+            runKarmaEnabled = null;
             yield break;
         }
 
