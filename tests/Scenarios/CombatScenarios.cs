@@ -42,6 +42,8 @@ namespace KarmaWarnings.Tests
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEgg);
             yield return new KarmaScenario(3, "alloy_worship_unit_alive", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, AlloyWorshipUnit);
+            yield return new KarmaScenario(3, "sanctum_boss_low_health", GameNames.LuridBasilica,
+                new[] { KarmaTriggers.ScavSanctumBeaten }, SanctumBoss);
             // After vulture_egg_aimed, which shows the egg warning on this stage before any Alloy Worship Unit.
             yield return new KarmaScenario(3, "vulture_egg_silent_after_alloy_worship_unit", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEggAfterBoss);
@@ -138,6 +140,17 @@ namespace KarmaWarnings.Tests
             yield return h.Spawned<CharacterBody>($"{Commands.SpawnBody} {GameNames.VultureEggBody}", found => egg = found);
             yield return h.StandBefore(egg);
             yield return h.ExpectWarning(Texts.EggsSummon);
+        }
+
+        // Only the boss body is spawned, not the encounter, so the Karma can't be earned. Silent at full health, warned at
+        // 30%.
+        private static IEnumerator SanctumBoss(Harness h)
+        {
+            CharacterBody boss = null;
+            yield return h.Spawned<CharacterBody>($"{Commands.SpawnBody} {GameNames.SanctumBossBody}", found => boss = found);
+            yield return h.ExpectNoWarning();
+            h.SetHealthFraction(boss, BossLowHealth);
+            yield return h.ExpectWarning(Texts.SanctumBoss);
         }
 
         // Braindead, so it stays where the camera points. The warning shows only while the player aims at it.

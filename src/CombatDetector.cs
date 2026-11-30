@@ -7,7 +7,7 @@ using UnityEngine;
 namespace KarmaWarnings
 {
     // Warns during fights where the Karma comes from how it ends: a teleporter boss killed before the teleporter is 10%
-    // charged, the Newt and SPEX kicking the player out, the elemental Elder Lemurians, and the Alloy Worship Unit. The
+    // charged, the Newt and SPEX kicking the player out, the elemental Elder Lemurians, the Alloy Worship Unit, and the Lurid Basilica boss. The
     // optional bosses (the Elder Lemurians, the Alloy Worship Unit and its eggs) only warn while the player aims at them,
     // since leaving them alone avoids the Karma.
     //
@@ -30,12 +30,15 @@ namespace KarmaWarnings
         private static readonly string[] SpexIds = { KarmaTriggers.KickedOutOfCompExchange };
         private static readonly string[] LemurianIds = { KarmaTriggers.KilledElementalLemurians };
         private static readonly string[] AwuIds = { KarmaTriggers.SuperRoboBallBossBeaten };
+        private static readonly string[] SanctumIds = { KarmaTriggers.ScavSanctumBeaten };
+        private static readonly string[] SanctumBodyNames = { "ScavSanctum1Body", "ScavSanctum2Body", "ScavSanctum3Body" };
 
         // Looked up by name once the body catalog is ready, so the per-frame scans compare indexes, not object names
         // (reading a Unity object's name allocates a new string every time).
         private BodyIndex newtIndex = BodyIndex.None;
         private BodyIndex awuIndex = BodyIndex.None;
         private BodyIndex eggIndex = BodyIndex.None;
+        private readonly BodyIndex[] sanctumIndexes = { BodyIndex.None, BodyIndex.None, BodyIndex.None };
 
         // The elemental Elder Lemurians are told apart only by their master's name, so each body is checked once per
         // stage. Bodies whose master hasn't arrived yet aren't cached.
@@ -59,6 +62,8 @@ namespace KarmaWarnings
                 case "shipgraveyard":
                     if (AlloyWorshipUnit(context, out warning)) return true;
                     break;
+                case "sanctum":
+                    return SanctumBoss(context, out warning);
             }
             // Abandoned Aqueduct and Siren's Call have a teleporter too.
             return TeleporterBoss(context, out warning);
@@ -77,6 +82,35 @@ namespace KarmaWarnings
 
             return context.TryMake("when you kill the boss under 10% charge", WarningPriority.Combat,
                 BossIds, false, out warning);
+        }
+
+        // The Karma is added when the boss encounter's combat squad is defeated (its server-side defeat event calls
+        // SerializedKarmaEventTrigger("ScavSanctumBeaten"), as seen in the sanctum scene's assets). That event is
+        // host-only, and so is the encounter's state (the sconces), so the warning follows the boss bodies, which clients
+        // have: it shows once the Scavenger boss is down to half health, like the teleporter boss.
+        private bool SanctumBoss(WarningContext context, out KarmaWarning warning)
+        {
+            warning = default;
+            float health = 0f;
+            float maxHealth = 0f;
+            ReadOnlyCollection<CharacterBody> bodies = CharacterBody.readOnlyInstancesList;
+            for (int i = 0; i < sanctumIndexes.Length; i++)
+            {
+                BodyIndex index = Lookup(ref sanctumIndexes[i], SanctumBodyNames[i]);
+                if (index == BodyIndex.None) continue;
+
+                for (int j = 0; j < bodies.Count; j++)
+                {
+                    if (bodies[j] && bodies[j].bodyIndex == index && bodies[j].healthComponent)
+                    {
+                        health += bodies[j].healthComponent.health;
+                        maxHealth += bodies[j].healthComponent.fullHealth;
+                    }
+                }
+            }
+            if (maxHealth <= 0f || health / maxHealth > BossHealthFractionToWarn) return false;
+
+            return context.TryMake("when you kill the Lurid Basilica boss", WarningPriority.Combat, SanctumIds, false, out warning);
         }
 
         private bool Newt(WarningContext context, out KarmaWarning warning)
@@ -237,6 +271,18 @@ namespace KarmaWarnings
                     }
                     bool awu = FindBody(Lookup(ref awuIndex, "SuperRoboBallBossBody"));
                     text.Append($"; {eggs} Vulture Eggs left, Alloy Worship Unit {(awu ? "alive" : "not here")}");
+                    break;
+                case "sanctum":
+                    int sanctumBosses = 0;
+                    for (int i = 0; i < sanctumIndexes.Length; i++)
+                    {
+                        BodyIndex index = Lookup(ref sanctumIndexes[i], SanctumBodyNames[i]);
+                        foreach (CharacterBody body in CharacterBody.readOnlyInstancesList)
+                        {
+                            if (body && index != BodyIndex.None && body.bodyIndex == index) sanctumBosses++;
+                        }
+                    }
+                    text.Append($"; {sanctumBosses} Lurid Basilica boss bodies");
                     break;
             }
             return text.ToString();

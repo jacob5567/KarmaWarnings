@@ -27,6 +27,7 @@ namespace KarmaWarnings
         public const string LoopAtLeastOnce = "LoopAtLeastOnce";
         public const string OpenHiddenGoldChest = "OpenHiddenGoldChest";
         public const string PledgeLoyalty = "PledgeLoyalty";
+        public const string ScavSanctumBeaten = "ScavSanctumBeaten";
         public const string SuperRoboBallBossBeaten = "SuperRoboBallBossBeaten";
         public const string SurviveMajorCatastrophe = "SurviveMajorCatastrophe";
 
@@ -37,7 +38,7 @@ namespace KarmaWarnings
             CollectMealItems, CompletedArena, CompleteHalcyonShrine, DefeatAurelionite, DefeatFalseSon,
             DefeatSolusHeart, DefeatSolusWing, EnterArena, GetEliteAffix, KickedOutOfBazaar, KickedOutOfCompExchange,
             KillBossQuickly, KilledElementalLemurians, KillProvidence, LoopAtLeastOnce, OpenHiddenGoldChest,
-            PledgeLoyalty, SuperRoboBallBossBeaten, SurviveMajorCatastrophe
+            PledgeLoyalty, ScavSanctumBeaten, SuperRoboBallBossBeaten, SurviveMajorCatastrophe
         };
 
         // Null when the trigger isn't in this run: Karma is off, or the trigger's expansion isn't enabled. A client's
