@@ -78,7 +78,7 @@ With `MithrixPreview` set to `Banner`, each warning gets one dimmer line per Kar
 
 | Karma | Banner line | Sidebar title |
 |---|---|---|
-| 1 | shields himself after every 10% of health lost | Damage shell |
+| 1 | shields himself about every sixth of health lost | Damage shell |
 | 2 | +30% speed; leap bombs, gravity pull, dash spikes | +30% speed |
 | 3 | hammer and needle attacks leave Lunar Ruin spikes | Lunar Ruin spikes |
 | 4 | landings call a meteor storm | Meteor storm |

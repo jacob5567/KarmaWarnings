@@ -2,7 +2,7 @@ using System.Text;
 
 namespace KarmaWarnings
 {
-    // What each Karma level adds to Mithrix, from the wiki's Karma page. Levels stack, and every level also adds +1%
+    // What each Karma level adds to Mithrix, checked against the game's code and prefabs. Levels stack, and every level also adds +1%
     // damage. Shown by the MithrixPreview setting: Line on the banner, Title and Details on the sidebar.
     internal static class MithrixEffects
     {
@@ -20,11 +20,12 @@ namespace KarmaWarnings
             null,
             new Level
             {
-                Line = "shields himself after every 10% of health lost",
+                Line = "shields himself about every sixth of health lost",
                 Title = "Damage shell",
                 Details = new[]
                 {
-                    "5 s shell after every 10% of health lost",
+                    "3.5 s shell at each sixth lost, max 5",
+                    "A hit past several marks gives one shell",
                     "Hits on the shell deal 1 damage",
                 },
             },
@@ -46,7 +47,7 @@ namespace KarmaWarnings
                 Details = new[]
                 {
                     "Hammer attacks add spikes and waves",
-                    "Needles are faster and leave spikes",
+                    "Needles leave spikes",
                     "Phase 2: dying monsters erupt in fire",
                 },
             },
@@ -81,6 +82,8 @@ namespace KarmaWarnings
                     "Dash fires a homing bomb",
                     "Phase 3: monsters get an elite aspect",
                     "Phase 4 under 50%: mortars, golems, wisps",
+                    "Wisps heal him 15 s at most, within 30 m",
+                    "Wisp summon cooldown stays 60 s",
                 },
             },
             new Level

@@ -97,7 +97,7 @@ namespace KarmaWarnings.Tests
         public static readonly string[] MithrixLines =
         {
             null,
-            "shields himself after every 10% of health lost",
+            "shields himself about every sixth of health lost",
             "+30% speed; leap bombs, gravity pull, dash spikes",
             "hammer and needle attacks leave Lunar Ruin spikes",
             "landings call a meteor storm",
