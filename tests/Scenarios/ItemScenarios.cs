@@ -2,6 +2,7 @@ using System.Collections;
 using System.Collections.Generic;
 using ModTestRunner;
 using RoR2;
+using UnityEngine;
 
 namespace KarmaWarnings.Tests
 {
@@ -31,6 +32,27 @@ namespace KarmaWarnings.Tests
                 new[] { KarmaTriggers.CollectLunarItems, KarmaTriggers.PledgeLoyalty }, LunarAndBeads);
             yield return Make("shop_terminal", KarmaTriggers.CollectLotsOfItems, ShopTerminal);
             yield return Make("shop_terminal_unaffordable_silent", KarmaTriggers.CollectLotsOfItems, ShopTerminalUnaffordable);
+            // Temporary and rental pickups never count, even on top of permanent items that leave one short.
+            yield return Make("temp_lunar_pickup_silent", KarmaTriggers.CollectLunarItems,
+                h => TierPickupSilent(h, ItemTier.Lunar, LunarThreshold, false));
+            yield return Make("rental_lunar_pickup_silent", KarmaTriggers.CollectLunarItems,
+                h => TierPickupSilent(h, ItemTier.Lunar, LunarThreshold, true));
+            yield return Make("temp_meal_pickup_silent", KarmaTriggers.CollectMealItems,
+                h => TierPickupSilent(h, ItemTier.FoodTier, MealThreshold, false));
+            yield return Make("rental_meal_pickup_silent", KarmaTriggers.CollectMealItems,
+                h => TierPickupSilent(h, ItemTier.FoodTier, MealThreshold, true));
+            yield return Make("temp_hallowed_pickup_silent", KarmaTriggers.CollectHallowedItems,
+                h => TierPickupSilent(h, ItemTier.Cursed, HallowedThreshold, false));
+            yield return Make("rental_hallowed_pickup_silent", KarmaTriggers.CollectHallowedItems,
+                h => TierPickupSilent(h, ItemTier.Cursed, HallowedThreshold, true));
+            yield return Make("temp_beads_pickup_silent", KarmaTriggers.PledgeLoyalty, h => ExtraPickupSilent(h, GameNames.Beads, false));
+            yield return Make("rental_beads_pickup_silent", KarmaTriggers.PledgeLoyalty, h => ExtraPickupSilent(h, GameNames.Beads, true));
+            yield return Make("temp_sauteed_worms_pickup_silent", KarmaTriggers.CollectMealItems,
+                h => ExtraPickupSilent(h, GameNames.SauteedWorms, false));
+            yield return Make("rental_sauteed_worms_pickup_silent", KarmaTriggers.CollectMealItems,
+                h => ExtraPickupSilent(h, GameNames.SauteedWorms, true));
+            yield return Make("lunar_equipment_lowers_lunar_threshold", KarmaTriggers.CollectLunarItems, LunarEquipmentAndPickup);
+            yield return Make("karma_off_silent", KarmaTriggers.CollectLotsOfItems, KarmaOffSilent);
             yield return Make("far_pickup_silent", KarmaTriggers.CollectLotsOfItems, FarPickupSilent);
         }
 
@@ -49,6 +71,93 @@ namespace KarmaWarnings.Tests
             GenericPickupController pickup = h.SpawnPickup(item);
             yield return h.StandBefore(pickup.gameObject);
             yield return h.ExpectWarning(Texts.TakeThis + phrase);
+        }
+
+        // One short of the threshold in permanent items, then a temporary or rental pickup of the same tier.
+        private static IEnumerator TierPickupSilent(Harness h, ItemTier tier, int threshold, bool rental)
+        {
+            string item = GameNames.ItemOfTier(tier);
+            if (item == null) throw h.Skip($"no {tier} item is enabled in this run");
+
+            yield return h.SetKarma(0);
+            yield return Give(h, item, threshold - 1);
+            GenericPickupController pickup = SpawnSpecialPickup(h, item, rental);
+            yield return h.StandBefore(pickup.gameObject);
+            yield return h.ExpectNoWarning();
+        }
+
+        // A temporary or rental pickup of an item that counts on its own, with nothing else held.
+        private static IEnumerator ExtraPickupSilent(Harness h, string item, bool rental)
+        {
+            yield return h.SetKarma(0);
+            GenericPickupController pickup = SpawnSpecialPickup(h, item, rental);
+            yield return h.StandBefore(pickup.gameObject);
+            yield return h.ExpectNoWarning();
+        }
+
+        // A Lunar equipment counts as one Lunar item, so with one permanent item held the next one makes 3.
+        private static IEnumerator LunarEquipmentAndPickup(Harness h)
+        {
+            string equipment = null;
+            foreach (EquipmentDef def in EquipmentCatalog.equipmentDefs)
+            {
+                if (def.isLunar && def.canDrop && (!def.requiredExpansion || Run.instance.IsExpansionEnabled(def.requiredExpansion)))
+                {
+                    equipment = def.name;
+                    break;
+                }
+            }
+            string item = GameNames.ItemOfTier(ItemTier.Lunar);
+            if (equipment == null || item == null) throw h.Skip("no Lunar equipment or Lunar item is enabled in this run");
+
+            yield return h.SetKarma(0);
+            h.Cmd($"{Commands.GiveEquipment} {equipment}");
+            EquipmentIndex index = EquipmentCatalog.FindEquipmentIndex(equipment);
+            yield return h.Until(() => h.Body.inventory.currentEquipmentIndex == index, $"{equipment} in the equipment slot");
+            yield return Give(h, item, 1);
+            GenericPickupController pickup = h.SpawnPickup(item);
+            yield return h.StandBefore(pickup.gameObject);
+            yield return h.ExpectWarning(Texts.TakeThis + Texts.Lunar);
+        }
+
+        // With Karma off for the run (the synced flag, restored afterwards) a pickup that would warn stays silent.
+        private static IEnumerator KarmaOffSilent(Harness h)
+        {
+            yield return h.SetKarma(0);
+            yield return Give(h, GameNames.FillerItem, FiftyThreshold - 1);
+            GenericPickupController pickup = h.SpawnPickup(GameNames.FillerItem);
+            yield return h.StandBefore(pickup.gameObject);
+            yield return h.ExpectWarning(Texts.TakeThis + Texts.Fifty);
+
+            KarmaManager manager = KarmaManager.instance;
+            h.OnCleanup(() => manager.NetworkisKarmaEnabled = true);
+            manager.NetworkisKarmaEnabled = false;
+            yield return h.ExpectNoWarning();
+        }
+
+        // A pickup like Harness.SpawnPickup makes, but temporary (it decays) or rental. It replaces the plain pickup that
+        // call makes, at the same spot.
+        private static GenericPickupController SpawnSpecialPickup(Harness h, string name, bool rental)
+        {
+            GenericPickupController plain = h.SpawnPickup(name);
+            Vector3 position = plain.transform.position;
+            PickupIndex index = plain.pickup.pickupIndex;
+            Object.Destroy(plain.gameObject);
+
+            GenericPickupController.CreatePickupInfo info = new GenericPickupController.CreatePickupInfo
+            {
+                pickup = new UniquePickup(index) { decayValue = rental ? 0f : 1f, isRental = rental },
+                position = position,
+                rotation = Quaternion.identity
+            };
+            GenericPickupController pickup = GenericPickupController.CreatePickup(in info);
+            if (!pickup) throw h.Fail($"could not create a {(rental ? "rental" : "temporary")} pickup of {name}");
+
+            h.OnCleanup(() =>
+            {
+                if (pickup) UnityEngine.Networking.NetworkServer.Destroy(pickup.gameObject);
+            });
+            return pickup;
         }
 
         private static IEnumerator LunarBelowThreshold(Harness h)
