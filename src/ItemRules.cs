@@ -4,8 +4,8 @@ using RoR2;
 namespace KarmaWarnings
 {
     // The game's item-based Karma thresholds (RoR2.Karma.Collect* and GetEliteAffix), re-implemented read-only so the mod
-    // can ask "would this pickup push me over?". The tier counts use GetTotalItemCountOfTier like the game does, so
-    // temporary and rental items count; only the 50-item threshold counts permanent items alone.
+    // can ask "would this pickup push me over?". The Lunar, Meal and Hallowed counts use the permanent-only tier count like
+    // the game does, so temporary and rental items never count, and neither does picking one up.
     internal static class ItemRules
     {
         private const int LunarThreshold = 3;
@@ -47,9 +47,9 @@ namespace KarmaWarnings
                 case 0: return LunarCount(inventory, null, default) >= LunarThreshold;
                 // The whole Meal trigger, both its rules: IndexOf finds the Meal id at 1, never at 6.
                 case 1:
-                    return inventory.GetTotalItemCountOfTier(ItemTier.FoodTier) >= MealThreshold
+                    return inventory.GetTotalItemCountPermanentOfTier(ItemTier.FoodTier) >= MealThreshold
                         || inventory.GetItemCountPermanent(DLC3Content.Items.WyrmOnHit) > 0;
-                case 2: return inventory.GetTotalItemCountOfTier(ItemTier.Cursed) >= HallowedThreshold;
+                case 2: return inventory.GetTotalItemCountPermanentOfTier(ItemTier.Cursed) >= HallowedThreshold;
                 case 3: return CountableItems(inventory) >= LotsThreshold;
                 case 4: return IsEliteAspect(EquipmentCatalog.GetEquipmentDef(inventory.currentEquipmentIndex));
                 default: return false;
@@ -60,24 +60,26 @@ namespace KarmaWarnings
         public static bool WouldMeet(int index, Inventory inventory, PickupDef def, UniquePickup pickup)
         {
             ItemDef item = def.itemIndex != ItemIndex.None ? ItemCatalog.GetItemDef(def.itemIndex) : null;
+            // Temporary and rental pickups never count toward any item trigger.
+            bool permanent = !pickup.isRental && !pickup.isTempItem;
             switch (index)
             {
-                case 0: return LunarCount(inventory, def, pickup) >= LunarThreshold;
+                case 0: return permanent && LunarCount(inventory, def, pickup) >= LunarThreshold;
                 case 1:
-                    return item && item.tier == ItemTier.FoodTier
-                        && inventory.GetTotalItemCountOfTier(ItemTier.FoodTier) + 1 >= MealThreshold;
+                    return permanent && item && item.tier == ItemTier.FoodTier
+                        && inventory.GetTotalItemCountPermanentOfTier(ItemTier.FoodTier) + 1 >= MealThreshold;
                 case 2:
-                    return item && item.tier == ItemTier.Cursed
-                        && inventory.GetTotalItemCountOfTier(ItemTier.Cursed) + 1 >= HallowedThreshold;
+                    return permanent && item && item.tier == ItemTier.Cursed
+                        && inventory.GetTotalItemCountPermanentOfTier(ItemTier.Cursed) + 1 >= HallowedThreshold;
                 case 3:
-                    return IsCountable(item) && !pickup.isRental && !pickup.isTempItem
+                    return IsCountable(item) && permanent
                         && CountableItems(inventory) + 1 >= LotsThreshold;
                 case 4:
                     return def.equipmentIndex != EquipmentIndex.None
                         && IsEliteAspect(EquipmentCatalog.GetEquipmentDef(def.equipmentIndex));
                 case 5:
-                    return def.itemIndex == RoR2Content.Items.LunarTrinket.itemIndex && !pickup.isRental;
-                case 6: return def.itemIndex == DLC3Content.Items.WyrmOnHit.itemIndex;
+                    return def.itemIndex == RoR2Content.Items.LunarTrinket.itemIndex && permanent;
+                case 6: return permanent && def.itemIndex == DLC3Content.Items.WyrmOnHit.itemIndex;
                 default: return false;
             }
         }
@@ -85,7 +87,7 @@ namespace KarmaWarnings
         // Lunar items plus one for a Lunar equipment. When the pickup is equipment it replaces the current one.
         private static int LunarCount(Inventory inventory, PickupDef def, UniquePickup pickup)
         {
-            int count = inventory.GetTotalItemCountOfTier(ItemTier.Lunar);
+            int count = inventory.GetTotalItemCountPermanentOfTier(ItemTier.Lunar);
             EquipmentIndex equipment = inventory.currentEquipmentIndex;
             if (def != null && def.itemIndex != ItemIndex.None
                 && ItemCatalog.GetItemDef(def.itemIndex).tier == ItemTier.Lunar)
