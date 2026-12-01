@@ -13,6 +13,7 @@ namespace KarmaWarnings.Tests
         // The shrine takes a moment to open before its second press counts.
         private const float ShrineOpeningSeconds = 3f;
         private const int InteractionsWhenDraining = 2;
+        private const float ShrineUsableTimeout = 30f;
 
         public static IEnumerable<Scenario> All()
         {
@@ -70,6 +71,12 @@ namespace KarmaWarnings.Tests
             yield return h.Wait(ShrineOpeningSeconds);
             yield return h.Interact(shrine.gameObject);
             yield return h.Until(() => shrine.interactions >= InteractionsWhenDraining, "the shrine to start draining");
+            // Right after the second press the shrine can't be used for a while, so the game shows no prompt for it and the
+            // advice can't show either. Wait until it can be pressed again, then face it, since the press can leave the
+            // crosshair off it.
+            PurchaseInteraction purchase = shrine.GetComponent<PurchaseInteraction>();
+            yield return h.Until(() => purchase && purchase.available, "the draining shrine to be usable again", ShrineUsableTimeout);
+            yield return h.StandBefore(shrine.gameObject);
             yield return h.ExpectAdvice(Texts.HalcyonAdvice);
         }
 
