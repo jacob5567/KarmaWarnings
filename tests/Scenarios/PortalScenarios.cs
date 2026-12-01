@@ -97,11 +97,19 @@ namespace KarmaWarnings.Tests
             yield return h.ExpectWarning(Texts.NewLoop);
         }
 
-        // Spawns a portal with spawn_portal, which puts it in front of the player, then stands before it and looks at it.
+        // Spawns a portal in front of the player, then stands before it and looks at it. The Void portal comes from its
+        // prefab, since DebugToolkit's spawn_portal rejects every portal on game 1.5.1; the others still use the command.
         public static IEnumerator SpawnAndFace(Harness h, string portal, Action<GameObject> spawned = null)
         {
             SceneExitController exit = null;
-            yield return h.Spawned<SceneExitController>($"{Commands.SpawnPortal} {portal}", found => exit = found);
+            if (portal == GameNames.NullPortal)
+            {
+                exit = h.SpawnPrefab<SceneExitController>(GameNames.NullPortalPrefab);
+            }
+            else
+            {
+                yield return h.Spawned<SceneExitController>($"{Commands.SpawnPortal} {portal}", found => exit = found);
+            }
             yield return h.StandBefore(exit.gameObject);
             spawned?.Invoke(exit.gameObject);
         }

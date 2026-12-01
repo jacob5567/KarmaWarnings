@@ -19,6 +19,10 @@ namespace KarmaWarnings.Tests
 
         // spawn_interactable arguments (spawn card names).
         public const string DescentShrineCard = "iscShrineCatastrophe";
+        // DebugToolkit 3.24.1 can't spawn these on game 1.5.1 ("Invalid value for portal", "No isc with the name"), so
+        // the tests spawn their prefabs instead.
+        public const string NullPortalPrefab = "RoR2/Base/PortalArena/PortalArena.prefab";
+        public const string DescentShrinePrefab = "RoR2/DLC4/ShrineCatastrophe/ShrineCatastrophe.prefab";
         public const string HalcyonShrineCard = "iscShrineHalcyonite";
         public const string LegendaryChestCard = "iscGoldChest";
         public const string MultishopCard = "iscTripleShop";

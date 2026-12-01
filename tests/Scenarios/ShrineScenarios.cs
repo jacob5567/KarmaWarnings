@@ -31,8 +31,7 @@ namespace KarmaWarnings.Tests
 
         private static IEnumerator DescentUnused(Harness h)
         {
-            ShrineCatastropheBehavior shrine = null;
-            yield return h.Spawned<ShrineCatastropheBehavior>($"{Commands.SpawnInteractable} {GameNames.DescentShrineCard}", found => shrine = found);
+            ShrineCatastropheBehavior shrine = h.SpawnPrefab<ShrineCatastropheBehavior>(GameNames.DescentShrinePrefab);
             yield return h.StandBefore(shrine.gameObject);
             yield return h.ExpectWarning(Texts.Catastrophe);
         }
@@ -41,8 +40,7 @@ namespace KarmaWarnings.Tests
         private static IEnumerator DescentUsed(Harness h)
         {
             TeleporterInteraction teleporter = TeleporterScenarios.Teleporter(h);
-            ShrineCatastropheBehavior shrine = null;
-            yield return h.Spawned<ShrineCatastropheBehavior>($"{Commands.SpawnInteractable} {GameNames.DescentShrineCard}", found => shrine = found);
+            ShrineCatastropheBehavior shrine = h.SpawnPrefab<ShrineCatastropheBehavior>(GameNames.DescentShrinePrefab);
             h.Cmd($"{Commands.GiveMoney} {Money}");
             PurchaseInteraction purchase = shrine.GetComponent<PurchaseInteraction>();
             yield return h.Interact(shrine.gameObject);
