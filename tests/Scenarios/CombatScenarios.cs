@@ -113,10 +113,17 @@ namespace KarmaWarnings.Tests
             yield return h.ExpectWarning(Texts.Spex);
             yield return h.AimAway();
             yield return h.ExpectNoWarning();
-            h.SetHealthFraction(spex, SpexWarnHealth);
+            // SPEX heals itself back to full within a fraction of a second, so its health is held at each value.
+            HealthPin pin = spex.gameObject.AddComponent<HealthPin>();
+            h.OnCleanup(() =>
+            {
+                if (pin) Object.Destroy(pin);
+            });
+            pin.Fraction = SpexWarnHealth;
             yield return h.ExpectWarning(Texts.Spex);
-            h.SetHealthFraction(spex, SpexKickedHealth);
+            pin.Fraction = SpexKickedHealth;
             yield return h.ExpectNoWarning();
+            Object.Destroy(pin);
             h.SetHealthFraction(spex, 1f);
         }
 
