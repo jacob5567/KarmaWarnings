@@ -25,7 +25,6 @@ namespace KarmaWarnings
                 Details = new[]
                 {
                     "3.5 s shell at each sixth lost, max 5",
-                    "A hit past several marks gives one shell",
                     "Hits on the shell deal 1 damage",
                 },
             },
@@ -82,8 +81,6 @@ namespace KarmaWarnings
                     "Dash fires a homing bomb",
                     "Phase 3: monsters get an elite aspect",
                     "Phase 4 under 50%: mortars, golems, wisps",
-                    "Wisps heal him 15 s at most, within 30 m",
-                    "Wisp summon cooldown stays 60 s",
                 },
             },
             new Level
