@@ -10,7 +10,7 @@ A short banner right above the crosshair: "Increases Karma", with a line under i
 
 - **Entering a stage you can't leave without the milestone:** Void Fields, Gilded Coast, Bulwark's Ambry, Prime Meridian, Soulbound Threshold, Terminal Lucidity and the Solus fights. The Shrine of Descent and the teleporter it turns into a catastrophe teleporter warn about the +1 for surviving it, and the Ritual Portal warns separately about the +1 for killing the Anima Harvester.
 - **Interacting:** the preplaced Legendary Chests in Abyssal Depths, Sundered Grove and Repurposed Crater, and a Halcyon Shrine, which also tells you when to cash out to avoid the Karma.
-- **Fights where timing matters:** killing a teleporter boss at 10% charge or less, and hurting the Newt in the Bazaar or SPEX in the Computational Exchange, and the Lurid Basilica boss once it is at half health.
+- **Fights where timing matters:** killing a teleporter boss at 10% charge or less, hurting the Newt in the Bazaar or SPEX in the Computational Exchange, and bringing the Lurid Basilica boss down to half health.
 - **Items:** a pickup, shop terminal or item choice that would reach 3 Lunar items, 3 Meal items, 5 Hallowed items, 50 items, an Elite Aspect, or Sautéed Worms. Only permanent items count: temporary and rental pickups don't warn and don't add to the totals.
 - **Looping:** leaving the fifth stage of a loop, including for the moon.
 
