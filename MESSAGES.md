@@ -52,7 +52,8 @@ No aiming needed unless stated.
 | when you kill both elemental Elder Lemurians | In Abandoned Aqueduct, while you're aiming at one of the hidden chamber's Fire or Ice Elder Lemurians |
 | when you kill the Alloy Worship Unit | In Siren's Call, while you're aiming at the Alloy Worship Unit |
 | when you kill the Alloy Worship Unit that six eggs summon | In Siren's Call, until the Alloy Worship Unit has appeared, while you're aiming at a Vulture Egg |
-| when you kill the Lurid Basilica boss | In the Lurid Basilica, once the boss is at 50% health or lower (DLC4) |
+| when you kill the Lurid Basilica Scavenger | In the Lurid Basilica, while you're aiming at the Scavenger boss (DLC4) |
+| when you kill the Scavenger that the Ritual Sconces summon | In the Lurid Basilica, until the Scavenger boss has appeared, while you're aiming at an unlit Ritual Sconce (DLC4) |
 
 ## Items
 

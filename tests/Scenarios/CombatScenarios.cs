@@ -42,8 +42,13 @@ namespace KarmaWarnings.Tests
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEgg);
             yield return new KarmaScenario(3, "alloy_worship_unit_alive", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, AlloyWorshipUnit);
-            yield return new KarmaScenario(3, "sanctum_boss_low_health", GameNames.LuridBasilica,
+            // In this order: the sconces warn only until the boss has appeared on the stage.
+            yield return new KarmaScenario(3, "sanctum_sconce_aimed", GameNames.LuridBasilica,
+                new[] { KarmaTriggers.ScavSanctumBeaten }, SanctumSconce);
+            yield return new KarmaScenario(3, "sanctum_boss_aimed", GameNames.LuridBasilica,
                 new[] { KarmaTriggers.ScavSanctumBeaten }, SanctumBoss);
+            yield return new KarmaScenario(3, "sanctum_sconce_silent_after_boss", GameNames.LuridBasilica,
+                new[] { KarmaTriggers.ScavSanctumBeaten }, SanctumSconceAfterBoss);
             // After vulture_egg_aimed, which shows the egg warning on this stage before any Alloy Worship Unit.
             yield return new KarmaScenario(3, "vulture_egg_silent_after_alloy_worship_unit", Stages.SirensCall,
                 new[] { KarmaTriggers.SuperRoboBallBossBeaten }, VultureEggAfterBoss);
@@ -142,15 +147,34 @@ namespace KarmaWarnings.Tests
             yield return h.ExpectWarning(Texts.EggsSummon);
         }
 
-        // Only the boss body is spawned, not the encounter, so the Karma can't be earned. Silent at full health, warned at
-        // 30%.
+        // One of the stage's own Ritual Sconces, unlit at the start.
+        private static IEnumerator SanctumSconce(Harness h)
+        {
+            CharacterBody sconce = h.FindBody(GameNames.SconceBody);
+            if (!sconce) throw h.Fail("no Ritual Sconce on the stage");
+            yield return h.StandBefore(sconce);
+            yield return h.ExpectWarning(Texts.SconcesSummon);
+        }
+
+        // Only the boss is spawned, not the encounter, so the Karma can't be earned. Braindead, so it stays where the camera
+        // points. The warning shows only while the player aims at it.
         private static IEnumerator SanctumBoss(Harness h)
         {
             CharacterBody boss = null;
-            yield return h.Spawned<CharacterBody>($"{Commands.SpawnBody} {GameNames.SanctumBossBody}", found => boss = found);
-            yield return h.ExpectNoWarning();
-            h.SetHealthFraction(boss, BossLowHealth);
+            yield return h.Spawned<CharacterBody>($"{Commands.SpawnAi} {GameNames.SanctumBossMaster} 1 None 1", found => boss = found);
+            yield return h.StandBefore(boss);
             yield return h.ExpectWarning(Texts.SanctumBoss);
+            yield return h.AimAway();
+            yield return h.ExpectNoWarning();
+        }
+
+        // Once the boss has appeared, the sconces stop warning, also after it is gone.
+        private static IEnumerator SanctumSconceAfterBoss(Harness h)
+        {
+            CharacterBody sconce = h.FindBody(GameNames.SconceBody);
+            if (!sconce) throw h.Fail("no Ritual Sconce on the stage");
+            yield return h.StandBefore(sconce);
+            yield return h.ExpectNoWarning();
         }
 
         // Braindead, so it stays where the camera points. The warning shows only while the player aims at it.

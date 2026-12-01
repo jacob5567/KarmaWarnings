@@ -39,6 +39,8 @@ namespace KarmaWarnings.Tests
         public const string IceLemurianMaster = "LemurianBruiserMasterIce";
         public const string VultureEggBody = "VultureEggBody";
         public const string SanctumBossBody = "ScavSanctum1Body";
+        public const string SconceBody = "Sconce";
+        public const string SanctumBossMaster = "ScavSanctum1Master";
         // Lurid Basilica's scene name; ModTestRunner's Stages has no entry for it.
         public const string LuridBasilica = "sanctum";
 
@@ -80,7 +82,8 @@ namespace KarmaWarnings.Tests
         public const string Spex = "when SPEX kicks you out";
         public const string Lemurians = "when you kill both elemental Elder Lemurians";
         public const string AlloyWorshipUnit = "when you kill the Alloy Worship Unit";
-        public const string SanctumBoss = "when you kill the Lurid Basilica boss";
+        public const string SanctumBoss = "when you kill the Lurid Basilica Scavenger";
+        public const string SconcesSummon = "when you kill the Scavenger that the Ritual Sconces summon";
         public const string EggsSummon = "when you kill the Alloy Worship Unit that six eggs summon";
 
         public const string TakeThis = "when you take this and have ";
